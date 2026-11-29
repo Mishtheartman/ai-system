@@ -1,0 +1,5 @@
+pypdf>=4.0
+pytest>=8.0
+# Optional: only needed to use the LLM extractor (set ANTHROPIC_API_KEY too).
+# The offline rule-based extractor, tests, and eval run without it.
+# anthropic>=0.40

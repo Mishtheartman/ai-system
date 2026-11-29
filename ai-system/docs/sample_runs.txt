@@ -1,0 +1,77 @@
+$ python -m casta authorize --matter M-001 --user paralegal1
+paralegal1 authorized on M-001
+
+# Example 1: medical record with three dated events (two pages)
+$ python -m casta ingest data/synthetic/medical_record_rivera.txt --matter M-001 --user paralegal1
+Registered medical_record_rivera.txt as D-0001 using the rule-based extractor (1 attempt(s)).
+3 entries proposed, all AI-generated and UNVERIFIED, awaiting review:
+E-0001  2024-03-03  [extracted_from_document]  (pending_review)
+    Patient presented to the emergency department at Lakeside Hospital on March 3, 2024 following a motor vehicle collision, reporting neck and left shoulder pain.
+    source: medical_record_rivera.txt p.1
+    parties: Lakeside Hospital
+E-0002  2024-03-10  [extracted_from_document]  (pending_review)
+    An MRI of the cervical spine was performed at Northgate Imaging on March 10, 2024.
+    source: medical_record_rivera.txt p.2
+    parties: Northgate Imaging
+E-0003  2024-03-24  [extracted_from_document]  (pending_review)
+    The patient returned for a follow-up visit with Dr. Maya Patel on 03/24/2024 and reported improving symptoms.
+    source: medical_record_rivera.txt p.2
+    parties: Dr. Maya Patel
+
+# Example 2: two documents that disagree about the collision date
+$ python -m casta ingest data/synthetic/police_report_oak5th.txt --matter M-001 --user paralegal1
+Registered police_report_oak5th.txt as D-0002 using the rule-based extractor (1 attempt(s)).
+2 entries proposed, all AI-generated and UNVERIFIED, awaiting review:
+E-0004  2024-03-03  [extracted_from_document]  (pending_review)
+    On March 3, 2024 at approximately 6:15 PM, officers responded to a two-vehicle collision at Oak Street and 5th Avenue.
+    source: police_report_oak5th.txt p.1
+E-0005  2024-03-04  [extracted_from_document]  (pending_review)
+    The report was filed on March 4, 2024.
+    source: police_report_oak5th.txt p.1
+
+$ python -m casta ingest data/synthetic/client_intake_rivera.txt --matter M-001 --user paralegal1
+Registered client_intake_rivera.txt as D-0003 using the rule-based extractor (1 attempt(s)).
+2 entries proposed, all AI-generated and UNVERIFIED, awaiting review:
+E-0006  2024-03-04  [client_account]  (pending_review)
+    The client reports that the collision occurred on March 4, 2024 while driving home from work.
+    source: client_intake_rivera.txt p.1
+    ** CONFLICT: sources disagree; review both before approving **
+       vs E-0004: 2024-03-03 per police_report_oak5th.txt p.1: On March 3, 2024 at approximately 6:15 PM, officers responded to a two-vehicle collision at Oak Street and 5th Avenue.
+E-0007  2024-03-12  [client_account]  (pending_review)
+    The client recalls first seeing a chiropractor on 3/12/2024.
+    source: client_intake_rivera.txt p.1
+
+# Approving the conflicted entry is blocked until the reviewer acknowledges it
+$ python -m casta approve E-0006 --user paralegal1
+error: E-0006 conflicts with E-0004. Review both sources, then approve again and explicitly acknowledge the conflict (CLI: --ack-conflict; API: acknowledge_conflict=True).
+(exit code 2)
+
+# Example 3: unsupported file type
+$ python -m casta ingest data/synthetic/witness_note.docx --matter M-001 --user paralegal1
+error: Unsupported file type '.docx'. Supported types: .pdf, .txt.
+(exit code 2)
+
+# Export before review: nothing is exportable
+$ python -m casta export --matter M-001 --user paralegal1
+# Chronology for matter M-001
+
+> Approved entries only. Status shows evidentiary basis; nothing here is marked verified.
+> Attorney review is required before any work product relies on this chronology.
+
+| Date | Event | Status | Source | Conflicts | Reviewed by |
+| --- | --- | --- | --- | --- | --- |
+| _no approved entries_ | | | | | |
+
+# After approving E-0001 and E-0006 (with acknowledgement)
+E-0001 approved by paralegal1
+E-0006 approved by paralegal1
+$ python -m casta export --matter M-001 --user paralegal1
+# Chronology for matter M-001
+
+> Approved entries only. Status shows evidentiary basis; nothing here is marked verified.
+> Attorney review is required before any work product relies on this chronology.
+
+| Date | Event | Status | Source | Conflicts | Reviewed by |
+| --- | --- | --- | --- | --- | --- |
+| 2024-03-03 | Patient presented to the emergency department at Lakeside Hospital on March 3, 2024 following a motor vehicle collision, reporting neck and left shoulder pain. | extracted_from_document | medical_record_rivera.txt p.1 | - | paralegal1 |
+| 2024-03-04 | The client reports that the collision occurred on March 4, 2024 while driving home from work. | client_account | client_intake_rivera.txt p.1 | E-0004 | paralegal1 |

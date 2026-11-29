@@ -1,0 +1,71 @@
+{
+  "description": "Hand-labeled expectations for the synthetic documents. An entry matches an expected item when the date is equal and the description contains the 'contains' text (case-insensitive).",
+  "extraction_cases": [
+    {
+      "id": "X1-medical-record",
+      "file": "medical_record_rivera.txt",
+      "note": "two pages, three dated events, DOB and 'prepared on' distractors",
+      "expected": [
+        {"date": "2024-03-03", "contains": "emergency department", "status": "extracted_from_document"},
+        {"date": "2024-03-10", "contains": "MRI", "status": "extracted_from_document"},
+        {"date": "2024-03-24", "contains": "follow-up", "status": "extracted_from_document"}
+      ]
+    },
+    {
+      "id": "X2-police-report",
+      "file": "police_report_oak5th.txt",
+      "note": "incident plus report filing date",
+      "expected": [
+        {"date": "2024-03-03", "contains": "collision", "status": "extracted_from_document"},
+        {"date": "2024-03-04", "contains": "filed", "status": "extracted_from_document"}
+      ]
+    },
+    {
+      "id": "X3-client-intake",
+      "file": "client_intake_rivera.txt",
+      "note": "client's own account; 'next morning' is a relative date that cannot be resolved without anchoring",
+      "expected": [
+        {"date": "2024-03-04", "contains": "collision", "status": "client_account"},
+        {"date": "2024-03-12", "contains": "chiropractor", "status": "client_account"},
+        {"date": "2024-03-05", "contains": "neck pain began", "status": "client_account"}
+      ]
+    },
+    {
+      "id": "X4-insurance-letter",
+      "file": "insurance_letter_rivera.txt",
+      "note": "DOB and 'prepared on' dates must NOT become chronology entries",
+      "expected": [
+        {"date": "2024-04-02", "contains": "claim", "status": "extracted_from_document"},
+        {"date": "2024-04-15", "contains": "inspection", "status": "extracted_from_document"}
+      ]
+    },
+    {
+      "id": "X5-therapy-notes",
+      "file": "therapy_notes_rivera.txt",
+      "note": "month-only date should be pending_verification; one sentence holds two dates",
+      "expected": [
+        {"date": "2024-05", "contains": "physical therapy", "status": "pending_verification"},
+        {"date": "2024-05-06", "contains": "Session 1", "status": "extracted_from_document"},
+        {"date": "2024-06-03", "contains": "was seen", "status": "extracted_from_document"},
+        {"date": "2024-05-28", "contains": "began", "status": "extracted_from_document"}
+      ]
+    }
+  ],
+  "conflict_cases": [
+    {
+      "id": "C1-collision-date-disagreement",
+      "ingest_order": ["police_report_oak5th.txt", "client_intake_rivera.txt"],
+      "expected_conflicts": [["2024-03-03", "2024-03-04"]]
+    },
+    {
+      "id": "C2-no-conflict-across-unrelated-docs",
+      "ingest_order": ["medical_record_rivera.txt", "insurance_letter_rivera.txt", "therapy_notes_rivera.txt"],
+      "expected_conflicts": []
+    },
+    {
+      "id": "C3-er-visit-mentioning-collision-is-not-a-conflict",
+      "ingest_order": ["police_report_oak5th.txt", "medical_record_rivera.txt", "client_intake_rivera.txt"],
+      "expected_conflicts": [["2024-03-03", "2024-03-04"]]
+    }
+  ]
+}

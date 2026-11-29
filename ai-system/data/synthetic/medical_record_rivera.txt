@@ -1,0 +1,11 @@
+LAKESIDE HOSPITAL: EMERGENCY DEPARTMENT RECORD (SYNTHETIC)
+Patient: Jordan Rivera (fictional)
+Date of birth: January 5, 1985
+
+Patient presented to the emergency department at Lakeside Hospital on March 3, 2024 following a motor vehicle collision, reporting neck and left shoulder pain. Dr. Maya Patel evaluated the patient and ordered cervical imaging.
+Discharged home the same evening with instructions to follow up with primary care.
+RADIOLOGY AND FOLLOW-UP (SYNTHETIC)
+
+An MRI of the cervical spine was performed at Northgate Imaging on March 10, 2024. Dr. Samir Okafor reviewed the images.
+The patient returned for a follow-up visit with Dr. Maya Patel on 03/24/2024 and reported improving symptoms.
+Report prepared on April 2, 2024.
